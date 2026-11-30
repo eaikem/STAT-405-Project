@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "independent_tests": 5,
+  "shared_fit_md5": "23839d908fdb9db8acfb5ddcf6dfe938",
+  "checks": "Same cohort, model, weighted frame and full-design penalty; BH only after gather; agrees with serial reference",
+  "max_absolute_coefficient_difference": 6.081101398824895e-08,
+  "max_absolute_lr_difference": 1.799449478312454e-12,
+  "max_absolute_log10_p_difference": 4.289901767151605e-13,
+  "max_relative_OR_and_CI_difference": 8.467533341161015e-10
+}

@@ -1,0 +1,38 @@
+{
+  "status": "ok",
+  "method": "Firth logistic",
+  "formula": "y ~ smart5_nonzero + age_basis + temperature_5c + smart197_nonzero +      smart198_nonzero + hdd_group + ix_smart5_smart197",
+  "data_period": "2026 Q2",
+  "baseline": "2026-04-01",
+  "outcome_start": "2026-04-02",
+  "outcome_end": "2026-06-30",
+  "selection": "Fixed exploratory model selected in the earlier interaction analysis; inference is not selection-adjusted",
+  "hdd_levels": ["HGST HUH721010ALE600", "HGST HUH721212ALE600", "HGST HUH721212ALE604", "HGST HUH721212ALN604", "HGST HUH728080ALE600", "HGST HUH728080ALE604", "HGST HUS728T8TALE6L4", "ST10000NM001G", "ST10000NM0086", "ST12000NM0007", "ST12000NM0008", "ST12000NM000J", "ST12000NM001G", "ST12000NM003G", "ST12000NM0117", "ST14000NM000J", "ST14000NM0018", "ST14000NM001G", "ST14000NM002J", "ST14000NM0138", "ST16000NM000G", "ST16000NM000J", "ST16000NM001G", "ST16000NM002J", "ST16000NM005G", "ST18000NM000J", "ST24000NM002H", "ST8000DM002", "ST8000DM005", "ST8000NM000A", "ST8000NM0055", "TOSHIBA HDWF180", "TOSHIBA MG07ACA14TA", "TOSHIBA MG08ACA16TA", "TOSHIBA MG08ACA16TE", "TOSHIBA MG09ACA16TE", "TOSHIBA MG10ACA20TE", "TOSHIBA MG11ACA16TE", "TOSHIBA MG11ACA24TE", "WDC WUH721414ALE6L4", "WDC WUH721816ALE6L0", "WDC WUH721816ALE6L4", "WDC WUH722222ALE6L4", "WDC WUH722626ALE6L4", "WUH721816ALE6L4"],
+  "initialization": "All coefficients zero",
+  "preprocessing": "Reuses audited cohort; re-applies complete-five and outcome filters",
+  "n": 317590,
+  "events": 1207,
+  "non_events": 316383,
+  "unknown_outcome": 0,
+  "design": {
+    "columns": 53,
+    "rank": 53,
+    "full_rank": true,
+    "scaled_gram_min_eigenvalue": 2.985194581666491e-05,
+    "scaled_gram_condition": 121177.37372182812,
+    "tolerance": 4.257064943028192e-12
+  },
+  "fit_diagnostics": {
+    "warnings": [],
+    "iterations": {
+      "full": 13,
+      "null": 9
+    },
+    "convergence": {
+      "LL change": -2.091837814077735e-11,
+      "max abs score": 1.188166845467187e-08,
+      "beta change": 1.426363295918962e-07
+    }
+  },
+  "interaction_warnings": []
+}

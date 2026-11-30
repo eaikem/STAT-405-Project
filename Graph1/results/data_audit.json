@@ -1,0 +1,102 @@
+{
+  "scope": {
+    "start": "2026-04-01",
+    "end": "2026-06-30",
+    "expected_dates": 91,
+    "files_read": 91,
+    "missing_dates": [],
+    "source": "data_Q2_2026_24063.zip",
+    "baseline": "2026-04-01",
+    "outcome_window": [
+      "2026-04-02",
+      "2026-06-30"
+    ]
+  },
+  "diagnostics": {
+    "original_rows": 31968003,
+    "original_failure_rows": 1522,
+    "row_date_mismatch_or_missing": 0,
+    "serial_missing_rows": 0,
+    "excluded_invalid_key_rows": 0,
+    "exact_duplicate_extra_rows": 0,
+    "conflicting_duplicate_extra_rows": 0,
+    "deduplicated_extra_rows": 0,
+    "retained_rows": 31968003,
+    "model_missing_rows": 0,
+    "capacity_missing_or_invalid_rows": 0,
+    "failure_missing_rows": 0,
+    "failure_nonmissing_invalid_rows": 0
+  },
+  "raw_bytes": 12578535365,
+  "columns": 197,
+  "raw_baseline_rows": 345738,
+  "hdd_audit": {
+    "baseline_rows": 341823,
+    "baseline_eligible": 341809,
+    "y_1": 1260,
+    "y_0": 322033,
+    "y_unknown_or_excluded": 18530,
+    "complete_four_labeled": 323287,
+    "complete_four_events": 1255,
+    "complete_five_labeled": 317590,
+    "complete_five_events": 1207,
+    "baseline_models": 47,
+    "quarter_model_labels": 50,
+    "primary_zero_event_models": [
+      "HGST HUH721010ALE600",
+      "HGST HUH728080ALE604",
+      "HGST HUS728T8TALE6L4",
+      "ST10000NM001G",
+      "ST12000NM000J",
+      "ST12000NM003G",
+      "ST12000NM0117",
+      "ST14000NM000J",
+      "ST14000NM002J",
+      "ST16000NM000G",
+      "ST16000NM000J",
+      "ST16000NM005G",
+      "ST18000NM000J",
+      "ST8000DM005",
+      "ST8000NM000A",
+      "TOSHIBA HDWF180",
+      "TOSHIBA MG09ACA16TE",
+      "TOSHIBA MG11ACA16TE"
+    ],
+    "baseline_197_198_binary": {
+      "00": 311015,
+      "01": 367,
+      "10": 2475,
+      "11": 3733
+    },
+    "nonfailure_incomplete_followup": 18516,
+    "review": "Independent second-agent reconciliation of aggregates passed.",
+    "current_primary_rule": "Five-SMART complete cases per user revision",
+    "current_primary_n": 317590,
+    "current_primary_events": 1207,
+    "current_primary_model_count": 45
+  },
+  "source_url": "https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data",
+  "archive_url": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q2_2026.zip",
+  "cleaning_stages": [
+    {
+      "stage": "April 1 raw records",
+      "n": 345738
+    },
+    {
+      "stage": "Selected data HDD families",
+      "n": 341823
+    },
+    {
+      "stage": "Eligible baseline without failure",
+      "n": 341809
+    },
+    {
+      "stage": "Known follow-up outcome",
+      "n": 323293
+    },
+    {
+      "stage": "Complete five SMART predictors",
+      "n": 317590
+    }
+  ]
+}

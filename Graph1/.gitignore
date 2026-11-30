@@ -1,0 +1,13 @@
+__pycache__/
+.quarto/
+.Rhistory
+.RData
+*_files/
+*.html
+*.rds
+*.zip
+*.tar.gz
+r_libs/
+python_packages/
+runs/
+private/

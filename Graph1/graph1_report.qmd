@@ -1,0 +1,176 @@
+---
+title: "Graph1 SMART Indicators and HDD Failure"
+subtitle: "Backblaze 2026 Q2"
+# author: "Your name"
+lang: en
+format:
+  html:
+    theme: cosmo
+    toc: false
+    embed-resources: true
+    fig-format: svg
+    css: report.css
+execute:
+  echo: false
+  warning: false
+  message: false
+  cache: false
+params:
+  data_dir: "results"
+editor: source
+---
+
+```{r}
+#| label: setup
+# Render from the verified parallel-run aggregates; no CHTC login is needed.
+library(jsonlite)
+library(ggplot2)
+library(knitr)
+read_meta <- function(name) fromJSON(file.path(params$data_dir, name))
+read_result <- function(name) read.csv(file.path(params$data_dir, name))
+s <- read_meta("model_summary.json")
+audit <- read_meta("data_audit.json")
+run <- read_meta("parallel_execution.json")
+verification <- read_meta("parallel_verification.json")
+tests <- read_result("feature_tests.csv")
+contrasts <- read_result("adjusted_odds_ratios.csv")
+interaction <- read_result("interaction_test.csv")
+jobs <- read_result("job_resources.csv")
+stopifnot(s$status == "ok", verification$status == "passed", run$status == "passed",
+          nrow(tests) == 5, all(tests$valid), all(tests$bh_q_value < .05),
+          run$peak_simultaneous_test_tasks == 5)
+fmt_n <- function(x) format(x, big.mark=",", scientific=FALSE, trim=TRUE)
+fmt_p <- function(x) ifelse(x < .001, sprintf("%.2e", x), sprintf("%.4f", x))
+or_rows <- contrasts[match(c("SMART5_when_SMART197_zero", "SMART5_when_SMART197_positive"),
+                          contrasts$contrast), ]
+```
+
+## Introduction
+
+We examined associations between five baseline SMART indicators and subsequent HDD failure, adjusting for drive model, and assessed whether the SMART5 association differed by SMART197 status.
+
+## Analysis
+
+### Data and cleaning
+
+[Backblaze's 2026 Q2 data](https://www.backblaze.com/cloud-storage/resources/hard-drive-test-data) comprised `r audit$scope$files_read` daily CSV files (`r sprintf("%.2f",audit$raw_bytes/1e9)` GB uncompressed) and `r fmt_n(audit$diagnostics$original_rows)` drive-day records. Each eligible HDD contributed one April 1 baseline. The outcome was failure reported during April 2–June 30; nonfailures required valid no-failure records on all 90 days. We excluded incomplete follow-up without observed failure and missing, nonfinite, or negative baseline predictor values. Valid zeros were retained without imputation. Complete-case filtering removed 5,703 of 323,293 outcome-labeled HDDs, leaving **`r fmt_n(s$n)` drives, `r fmt_n(s$events)` failures (`r sprintf("%.3f",100*s$events/s$n)`%), and `r length(s$hdd_levels)` drive models**.
+
+### Model specification
+
+We fitted one [Firth logistic regression](https://cran.r-project.org/web/packages/logistf/logistf.pdf) to address separation from zero-failure drive models. For drive $i$, $Y_i=1$ denotes a reported failure and $p_i=P(Y_i=1\mid\mathbf{X}_i)$ is its conditional failure probability. The logit is $\log\{p_i/(1-p_i)\}$:
+
+$$
+\operatorname{logit}(p_i)=\alpha_{m(i)}+\beta_5 B_{5i}+f(A_i)
++\beta_{194}T_i+\beta_{197}B_{197i}+\beta_{198}B_{198i}
++\gamma B_{5i}B_{197i}.
+$$
+
+The $B$ terms are observed binary predictors; $\beta$ and $\gamma$ are regression coefficients. OR denotes an odds ratio.
+
+::: {.model-notation}
+
+| Symbol | Definition or interpretation |
+|:--|:--|
+| $i$, $m(i)$, $\mathbf{X}_i$ | Drive index, its HDD product model, and its predictor values. |
+| $\alpha_{m(i)}$ | Model-specific baseline log-odds at zero sector indicators, 35°C, and 40,000 power-on hours. |
+| $B_{5i}$, $B_{197i}$, $B_{198i}$ | Binary variables: 1 when the respective SMART count exceeds zero, otherwise 0. SMART5 counts reallocated sectors, SMART197 pending sectors, and SMART198 uncorrectable sectors. |
+| $A_i$, $f(A_i)$ | SMART9 power-on hours and its fitted three-degree-of-freedom restricted cubic spline, centered at 40,000 hours. |
+| $T_i$ | $(\mathrm{SMART194}_i-35)/5$: temperature centered at 35°C and scaled per 5°C. |
+| $\beta_5$, $\beta_{197}$ | Log-ORs for nonzero SMART5 or SMART197, respectively, when the other indicator equals zero. |
+| $\beta_{198}$ | Adjusted log-OR for nonzero versus zero SMART198. |
+| $\beta_{194}$ | Adjusted log-OR per 5°C temperature increase. |
+| $\gamma$ | Change in SMART5's log-OR when SMART197 changes from zero to nonzero. Thus $e^\gamma$ is the ratio of the two conditional ORs. |
+
+:::
+
+All coefficient interpretations hold the remaining predictors fixed. Consequently, SMART5's OR is $e^{\beta_5}$ when $B_{197}=0$ and $e^{\beta_5+\gamma}$ when $B_{197}=1$.
+
+Each penalized likelihood-ratio (PLR) test constrains an indicator's coefficients to zero using the same full-design penalty. SMART5 and SMART197 each jointly test their main effect and shared interaction. Five contribution p-values receive Benjamini–Hochberg (BH) adjustment.
+
+### Parallel computation
+
+Starting from the audited cohort, [CHTC DAGMan](https://htcondor.readthedocs.io/en/main/automated-workflows/dagman-introduction.html) coordinated seven successful analysis jobs: one refit, five parallel tests, and one aggregation job. Each test ran once; all five overlapped for `r run$all_five_overlap_seconds` seconds. Each job requested one CPU.
+
+```{r}
+#| label: tbl-runtime
+#| tbl-cap: "Observed wall-clock time for each PLR test."
+test_stages <- c("test_smart5_nonzero", "test_age_basis", "test_temperature_5c",
+                 "test_smart197_nonzero", "test_smart198_nonzero")
+jt <- jobs[match(test_stages, jobs$stage), ]
+stopifnot(all(jt$exit_code == 0), !anyNA(jt$wall_seconds))
+kable(data.frame(
+  "Test"=c("SMART5", "SMART9", "SMART194", "SMART197", "SMART198"),
+  "Runtime (seconds)"=jt$wall_seconds, check.names=FALSE), align=c("l","r"), digits=0)
+```
+
+The five-job median was `r round(median(jt$wall_seconds))` seconds; maximum recorded test memory and disk usage were `r run$peak_test_memory_MB` MB and `r round(run$peak_test_disk_KB/1024,1)` MiB.
+
+### Results
+
+```{r}
+#| label: fig-graph1
+#| fig-cap: "Conditional SMART contributions in one adjusted model. Color encodes the raw PLR p-value; q denotes its BH-adjusted value. Darker cells indicate stronger statistical evidence, not larger effects."
+#| fig-alt: "Five-row heatmap of conditional SMART tests. All BH-adjusted q-values are below 0.05. SMART5 and SMART197 each test the main effect and shared interaction jointly."
+#| out-width: "100%"
+# Export actual vector graphics, plus a 600 dpi raster for presentation software.
+dir.create("figures", showWarnings=FALSE)
+g <- tests
+order <- c("smart5_nonzero", "age_basis", "temperature_5c", "smart197_nonzero", "smart198_nonzero")
+labels <- c(smart5_nonzero="SMART 5\nMain + interaction (2 df)",
+  age_basis="SMART 9\nPower-on hours (3 df)",
+  temperature_5c="SMART 194\nTemperature (1 df)",
+  smart197_nonzero="SMART 197\nMain + interaction (2 df)",
+  smart198_nonzero="SMART 198\nUncorrectable sectors (1 df)")
+g$term <- factor(g$term, levels=rev(order))
+g$score <- -log10(g$p_value)
+plot_number <- function(x) {
+  if(x >= .001) return(sprintf("%.4f",x))
+  exponent <- floor(log10(x))
+  sprintf("%.2f %%*%% 10^{%d}", x/10^exponent, exponent)
+}
+g$text <- vapply(seq_len(nrow(g)), function(i) paste0(
+  "atop(italic(p)==",plot_number(g$p_value[i]),
+  ",italic(q)==",plot_number(g$bh_q_value[i]),")"), character(1))
+g$ink <- ifelse(g$score > max(g$score)*.55, "white", "#18354a")
+plot_graph1 <- ggplot(g, aes(x="Adjusted Firth logistic model", y=term, fill=score)) +
+  geom_tile(width=.95, height=.94) +
+  geom_text(aes(label=text, color=ink), parse=TRUE, size=5.0, family="Arial") +
+  scale_color_identity() +
+  scale_fill_gradient(low="#edf5fc", high="#08306b", limits=c(0,170),
+    breaks=c(0,40,80,120,160), name=expression(-log[10](italic(p)))) +
+  scale_y_discrete(labels=labels) +
+  scale_x_discrete(position="top", expand=expansion(add=.53)) +
+  guides(fill=guide_colorbar(display="gradient",title.position="top",title.hjust=.5,
+    barwidth=grid::unit(95,"mm"),barheight=grid::unit(4,"mm"))) +
+  labs(x=NULL, y=NULL) + theme_minimal(base_size=14,base_family="Arial") +
+  theme(panel.grid=element_blank(), axis.text=element_text(color="#111820"),
+        axis.text.x=element_text(face="bold",size=14,margin=margin(b=12)),
+        axis.text.y=element_text(size=13,margin=margin(r=16)),
+        legend.position="bottom",legend.title=element_text(size=13),
+        legend.text=element_text(size=11),plot.margin=margin(10,14,8,10))
+ggsave("figures/graph1_heatmap.svg",plot_graph1,device=svglite::svglite,
+       width=7.6,height=5.0,bg="white")
+ggsave("figures/graph1_heatmap_600dpi.png",plot_graph1,device=ragg::agg_png,
+       width=7.6,height=5.0,dpi=600,bg="white")
+knitr::include_graphics("figures/graph1_heatmap.svg")
+```
+
+All five contribution tests had BH-adjusted $q<0.05$. The interaction PLR p-value was `r fmt_p(interaction$p_value)`. Holding other predictors and drive model fixed, SMART5's conditional odds ratios were:
+
+```{r}
+#| label: tbl-or
+#| tbl-cap: "SMART5 > 0 versus SMART5 = 0, within each SMART197 stratum."
+kable(data.frame(
+  "SMART197 status"=c("Zero", "Nonzero"),
+  "Adjusted OR"=sprintf("%.2f", or_rows$odds_ratio),
+  "95% Wald CI"=sprintf("%.2f–%.2f", or_rows$ci95_low, or_rows$ci95_high),
+  check.names=FALSE), align=c("l","r","r"))
+```
+
+### Assumptions and limitations
+
+The fit converged with a full-rank design. Dependence across drives and selection bias from complete-case and follow-up exclusions remain possible. Temperature linearity and cross-model SMART comparability are assumed. Exploratory interaction selection is not accounted for in p-values or intervals. Independent predictive validation remains outstanding.
+
+## Conclusion
+
+Baseline SMART indicators were associated with subsequent reported failure, and SMART5's association depended on SMART197. These are exploratory associations, not causal effects; odds ratios are not probability ratios.

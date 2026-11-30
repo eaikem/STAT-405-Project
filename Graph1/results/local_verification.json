@@ -1,0 +1,4 @@
+{
+  "status": "passed",
+  "checks": ["Full rank and convergence", "p-values from LR statistics", "BH family of five", "Covariance and all nine conditional OR intervals", "Model and support cell totals"]
+}

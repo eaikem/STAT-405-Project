@@ -1,0 +1,10 @@
+{
+  "dataset": "Backblaze 2026 Q2",
+  "url": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q2_2026.zip",
+  "baseline": "2026-04-01",
+  "end": "2026-06-30",
+  "analysis_rows": 317590,
+  "failure_events": 1207,
+  "hdd_models": 45,
+  "original_dagman_job": "26469.0"
+}

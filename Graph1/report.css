@@ -1,0 +1,16 @@
+body { font-family: Arial, sans-serif; color: #202c36; line-height: 1.6; }
+main.content { max-width: 850px; }
+.title, h1, h2 { color: #111820; }
+.title { font-size: 2rem; }
+.subtitle { color: #52616b; }
+h2 { font-size: 1.35rem; margin-top: 1.6rem; border-bottom: none; }
+h3 { color: #111820; font-size: 1.1rem; margin-top: 1.4rem; font-weight: 650; }
+table th, table td { padding: .55rem .8rem !important; }
+table thead { background: #edf3f7; }
+table td { vertical-align: middle; }
+table td:first-child { min-width: 145px; }
+.model-notation table { table-layout: fixed; }
+.model-notation col:first-child, .model-notation th:first-child { width: 26% !important; }
+.model-notation col:nth-child(2), .model-notation th:nth-child(2) { width: 74% !important; }
+.quarto-figure img { width: 100%; height: auto; }
+figcaption { color: #52616b; font-size: .92rem; line-height: 1.5; }

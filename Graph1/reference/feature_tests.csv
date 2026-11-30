@@ -1,0 +1,6 @@
+"term","n_full","n_restricted","events","df_difference","lr_statistic","p_value","valid","bh_family_size","bh_q_value","null"
+"smart5_nonzero",317590,317590,1207,2,765.272439998658,6.65581248420247e-167,TRUE,5,3.32790624210124e-166,"This SMART main term and any interaction containing it are jointly zero"
+"age_basis",317590,317590,1207,3,10.89623219024,0.0123004266190452,TRUE,5,0.0153755332738065,"This SMART main term and any interaction containing it are jointly zero"
+"temperature_5c",317590,317590,1207,1,10.3349288806003,0.00130536153924401,TRUE,5,0.00217560256540668,"This SMART main term and any interaction containing it are jointly zero"
+"smart197_nonzero",317590,317590,1207,2,592.960350375895,1.73898534535583e-129,TRUE,5,4.34746336338958e-129,"This SMART main term and any interaction containing it are jointly zero"
+"smart198_nonzero",317590,317590,1207,1,5.49948095351829,0.0190221190337145,TRUE,5,0.0190221190337145,"This SMART main term and any interaction containing it are jointly zero"

@@ -1,0 +1,7 @@
+{
+  "age_quintile_breaks_hours": [0, 12079, 22284, 38508, 47827, 85015],
+  "temperature_tertile_breaks_c": [15, 32, 37, 58],
+  "age_display_range": [0.0477, 7.6553],
+  "age_common_smart5_range": [0.0939, 7.6446],
+  "note": "Descriptive support only. Nonempty pooled cells do not establish within-model overlap or independence."
+}

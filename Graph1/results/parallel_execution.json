@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "analysis_jobs": 7,
+  "dagman_jobs": 1,
+  "parallel_tests": 5,
+  "peak_simultaneous_test_tasks": 5,
+  "seconds_with_at_least_two_tests_running": 37,
+  "all_five_overlap_seconds": 5,
+  "test_worker_span_seconds": 90,
+  "sum_test_task_seconds": 201,
+  "median_test_wall_seconds": 50.0,
+  "peak_test_memory_MB": 812,
+  "peak_test_disk_KB": 150000,
+  "sum_analysis_wall_seconds": 382.0,
+  "execution_window_seconds": 203,
+  "note": "Execution window includes scheduling gaps between stages. No matched serial benchmark or end-to-end speedup claim."
+}
